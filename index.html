@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#303790">
+  <meta name="color-scheme" content="light">
+  <meta name="supported-color-schemes" content="light">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -24,8 +26,23 @@
     })();
   </script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; margin: 0; background: #303790; overflow: hidden; }
+    * {
+      box-sizing: border-box; margin: 0; padding: 0;
+      /* SAMSUNG FIX: ปิดไฮไลต์สีฟ้าเวลากด */
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100%; margin: 0; background: #303790; overflow: hidden;
+      /* SAMSUNG FIX: ป้องกัน Font Boosting ใน Samsung Internet */
+      -webkit-text-size-adjust: 100%;
+      -moz-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+      /* SAMSUNG FIX: ป้องกัน Pull-to-refresh + Overscroll bounce */
+      overscroll-behavior: none;
+      overscroll-behavior-y: none;
+      /* SAMSUNG FIX: ล็อก Light Mode */
+      color-scheme: light only;
+    }
     #privacy-screen {
       position: fixed; top: -20px; left: -20px; right: -20px; bottom: -20px;
       z-index: 2147483647; pointer-events: none; opacity: 0; visibility: hidden;
@@ -82,6 +99,8 @@
     .main-scroll-area {
       flex: 1; min-height: 0; overflow-y: auto; position: relative;
       display: flex; flex-direction: column;
+      overscroll-behavior: contain;          /* SAMSUNG FIX */
+      -webkit-overflow-scrolling: touch;     /* SAMSUNG FIX */
     }
     .main-scroll-area::-webkit-scrollbar { display: none; }
     .blue-section {
@@ -133,7 +152,7 @@
       flex: 1; background: #ffffff; border-radius: 24px 24px 0 0;
       margin-top: 4px; padding-top: clamp(16px, 2.5vh, 26px);
       position: relative; z-index: 20;
-      padding-bottom: calc(clamp(64px, 9vh, 86px) + env(safe-area-inset-bottom));
+      padding-bottom: calc(clamp(64px, 9vh, 86px) + env(safe-area-inset-bottom, 0px));
     }
     .section-title {
       display: flex; justify-content: space-between; align-items: center;
@@ -195,7 +214,7 @@
     .bottom-nav {
       position: absolute; left: 0; right: 0; bottom: 0; width: auto;
       background: white; display: flex; justify-content: space-around; align-items: center;
-      padding: clamp(8px, 2vh, 14px) clamp(4px, 1.5vw, 12px) max(clamp(12px, 3vh, 22px), env(safe-area-inset-bottom)) clamp(4px, 1.5vw, 12px);
+      padding: clamp(8px, 2vh, 14px) clamp(4px, 1.5vw, 12px) max(clamp(12px, 3vh, 22px), env(safe-area-inset-bottom, 0px)) clamp(4px, 1.5vw, 12px);
       border-top: 1px solid #eee; z-index: 30;
     }
     .nav-item {
@@ -249,7 +268,8 @@
     }
     .pin-modal.show { opacity: 1; pointer-events: all; }
     .pin-container {
-      background: #f8f9fa; border-radius: 30px 30px 0 0; padding: 24px 20px 40px 20px;
+      background: #f8f9fa; border-radius: 30px 30px 0 0;
+      padding: 24px 20px calc(40px + env(safe-area-inset-bottom, 0px)) 20px; /* SAMSUNG FIX */
       display: flex; flex-direction: column; align-items: center;
       transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       width: 100%;
@@ -270,7 +290,7 @@
       flex-direction: column; overflow: hidden; container-type: size;
     }
     .expand-header {
-      padding: calc(env(safe-area-inset-top) + 8px) 20px 20px 20px;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 20px 20px 20px;
       display: flex; justify-content: space-between; align-items: center;
       color: #ffffff; position: absolute; top: 0; left: 0; width: 100%; z-index: 10;
     }
@@ -289,10 +309,13 @@
     }
     .expand-card-inner {
       flex-shrink: 0;
+      /* SAMSUNG FIX: fallback สำหรับ Samsung Internet เก่าที่ไม่รองรับ cqw/cqh */
+      width: min(calc(90vw * 1.58), calc(90vh - 148px));
+      /* SAMSUNG FIX: แก้ bug เดิมที่หัก env(safe-area-inset-top) ซ้ำ 2 ครั้ง */
       width: min(
         calc(98cqh),
         calc((95cqw) * 1.58),
-        calc(100cqh - env(safe-area-inset-top) - env(safe-area-inset-top) - 148px)
+        calc(100cqh - env(safe-area-inset-top, 0px) - 148px)
       );
       aspect-ratio: 1.58 / 1; position: relative;
       transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
@@ -319,7 +342,9 @@
     .expand-zoom-layer.is-zoomed:active { cursor: grabbing; }
     .expand-zoom-layer img { pointer-events: none; -webkit-user-drag: none; }
     .reset-btn {
-      position: absolute; bottom: 15px; right: 15px;
+      position: absolute;
+      bottom: calc(15px + env(safe-area-inset-bottom, 0px)); /* SAMSUNG FIX */
+      right: 15px;
       width: 24px; height: 24px;
       background: rgba(255, 255, 255, 0.4); border: 1px solid rgba(255, 255, 255, 0.6);
       border-radius: 50%; cursor: pointer; z-index: 999; opacity: 0.6;
@@ -331,15 +356,17 @@
     .app-page {
       display: none; flex-direction: column; flex: 1; min-height: 0;
       overflow-y: auto; background: #f4f5f9;
+      overscroll-behavior: contain;          /* SAMSUNG FIX */
+      -webkit-overflow-scrolling: touch;     /* SAMSUNG FIX */
     }
     .app-page.active { display: flex; }
     .app-page::-webkit-scrollbar { display: none; }
     .settings-header {
-      padding: calc(env(safe-area-inset-top) + 20px) 20px 15px 20px;
+      padding: calc(env(safe-area-inset-top, 0px) + 20px) 20px 15px 20px;
       text-align: center; background: #f4f5f9;
     }
     .settings-header h1 { color: #1a1c8f; font-size: 20px; font-weight: 700; }
-    .settings-content { padding: 0 16px 100px 16px; }
+    .settings-content { padding: 0 16px calc(100px + env(safe-area-inset-bottom, 0px)) 16px; }
     .settings-subtitle { font-size: 14px; color: #1a1c8f; font-weight: 600; margin-bottom: 2px; padding-left: 4px; }
     .settings-desc { font-size: 12px; color: #888; margin-bottom: 16px; padding-left: 4px; }
     .settings-group {
@@ -388,7 +415,7 @@
     .scan-page.active { display: flex !important; }
     .scan-header {
       background: #303790;
-      padding: calc(env(safe-area-inset-top) + 15px) 20px 20px 20px;
+      padding: calc(env(safe-area-inset-top, 0px) + 15px) 20px 20px 20px;
       display: flex; align-items: center; position: relative; z-index: 10;
     }
     .scan-back-btn {
@@ -416,7 +443,7 @@
       background: rgba(0, 0, 0, 0.65); z-index: 2; pointer-events: none;
     }
     .scan-bottom-text {
-      position: absolute; bottom: calc(env(safe-area-inset-bottom) + 30px);
+      position: absolute; bottom: calc(env(safe-area-inset-bottom, 0px) + 30px);
       left: 0; right: 0; text-align: center; color: white; z-index: 4;
     }
     .scan-bottom-text h3 { font-size: 16px; font-weight: 600; margin-bottom: 5px; }
@@ -460,7 +487,7 @@
     .icon-pink { background: #f6eef0; color: #a8403f; }
     .icon-indigo { background: #ececf8; color: #303790; }
     .icon-leaf { background: #eef6ee; color: #4a8f4e; }
-    .history-content { padding: 0 0 100px 0; }
+    .history-content { padding: 0 0 calc(100px + env(safe-area-inset-bottom, 0px)) 0; }
     .history-date { font-size: 20px; font-weight: 500; color: #303790; padding: 6px 16px 12px 16px; }
     .history-card {
       background: #fff; border-radius: 16px; margin: 0 12px 18px 12px;
@@ -471,7 +498,6 @@
     .history-card-title i { color: #4a7bc8; font-size: 20px; }
     .history-status { font-size: 14px; color: #4cc38a; font-weight: 500; }
     .history-card-desc { font-size: 15px; color: #222; line-height: 1.5; }
-
 
     /* =========================================
        หน้าบริการ: ตรวจสอบคำขอ / การรับรองเอกสาร / การแจ้งย้ายที่อยู่
@@ -511,7 +537,7 @@
     .svc-notice i { color: #f5a623; font-size: 24px; }
     .svc-spacer { flex: 1 0 24px; }
     .svc-fab {
-      position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 70px);
+      position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 70px);
       width: 54px; height: 54px; border-radius: 50%; background: #fff; z-index: 700;
       display: none; align-items: center; justify-content: center; color: #303790; font-size: 24px;
       box-shadow: 0 4px 10px rgba(0,0,0,0.18); cursor: pointer;
@@ -559,7 +585,7 @@
     .id-info-modal.active { display: flex; }
     .id-info-header {
       flex-shrink: 0; background: #303790;
-      padding: calc(env(safe-area-inset-top) + 15px) 20px 20px 20px;
+      padding: calc(env(safe-area-inset-top, 0px) + 15px) 20px 20px 20px;
       display: flex; align-items: center; position: relative;
     }
     .id-info-back {
@@ -575,7 +601,7 @@
       background: #fff; border-radius: 32px 32px 0 0; margin-top: 0;
       flex: 1 1 auto; min-height: 0; width: 100%;
       overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
-      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
       position: relative; z-index: 5;
     }
     .id-info-content > * { flex-shrink: 0; }
@@ -604,7 +630,8 @@
     .id-info-input:disabled { background: #e2e8f0; color: #555; cursor: not-allowed; }
     .id-info-actions {
       width: 100%; display: flex; flex-direction: column; gap: 10px;
-      margin-top: 10px; padding-bottom: 40px;
+      margin-top: 10px;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); /* SAMSUNG FIX */
     }
     .id-info-btn {
       width: 100%; padding: 14px; border-radius: 30px; font-size: 16px;
@@ -618,7 +645,9 @@
 
     /* ปุ่มเคลียร์ข้อมูล (ซ่อนแบบเนียนๆ มุมขวาล่าง) */
     .id-info-clear-btn {
-      position: absolute; bottom: 15px; right: 15px;
+      position: absolute;
+      bottom: calc(15px + env(safe-area-inset-bottom, 0px)); /* SAMSUNG FIX */
+      right: 15px;
       width: 24px; height: 24px;
       background: rgba(255, 255, 255, 0.4); border: 1px solid rgba(255, 255, 255, 0.6);
       border-radius: 50%; cursor: pointer; z-index: 999; opacity: 0.6;
@@ -702,7 +731,7 @@
           </div>
           <div class="user-text">
             <p>สวัสดี <span class="online-badge">ONLINE</span></p>
-            <h1>คุณ ❌❌❌❌❌❌❌❌</h1>
+            <h1>คุณ ปุญญพัฒน์ สาหร่าย</h1>
           </div>
         </div>
         <div class="header-icons">
